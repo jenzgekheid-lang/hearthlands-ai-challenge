@@ -2,19 +2,27 @@
 
 Generated with tools/kit-version.js; read VERSION and this file before editing a script.
 
-## v253
+## v254
 
-v253-7e5c07cfa2dd: kit changed
+v254-2489bad04bc0: same
 
 ```diff
-Kit v252-9b6f73b92453 -> v253-7e5c07cfa2dd: kit changed (kit (AI_SCRIPT_CHALLENGE.md))
+Kit v253-2489bad04bc0 -> v254-2489bad04bc0: same
+```
+
+## v253
+
+v253-2489bad04bc0: kit changed
+
+```diff
+Kit v252-9b6f73b92453 -> v253-2489bad04bc0: kit changed (kit (AI_SCRIPT_CHALLENGE.md))
 
 ### kit (AI_SCRIPT_CHALLENGE.md)
 @@ line 37 @@
                           may be gone, or manned differently, by now ] },
     over: null or {winners},
 -   switches: {vault, banner, armor, vet, gear, dock, hunter, carryfair, backslope, behind} true|false, the same every turn: which optional mechanics this game has.
-+   switches: {vault, banner, armor, vet, gear, dock, hunter, carryfair, backslope, behind, bandpass} true|false, the same every turn: which optional mechanics this game has.
++   switches: {vault, banner, armor, vet, gear, dock, hunter, carryfair, behind, bandpass, bedtypes, waterbands, rockyshore, snow} true|false, the same every turn: which optional mechanics this game has.
               Since version 244 (19 Nov 2026) every switch is on everywhere: the live game, the arena, tournaments and
               the lab all play with all of them on, armor and bannermen included (scripts written before then met
 @@ line 56 @@
@@ -27,6 +35,17 @@ Kit v252-9b6f73b92453 -> v253-7e5c07cfa2dd: kit changed (kit (AI_SCRIPT_CHALLENG
 +             order for it.
     gear: [{it, x, y}] weapons ('sword', 'spear', 'bow') and broken armor ('brokenarmor') lying where soldiers fell, on
           tiles you see now (switches.gear; empty while it is off). Once on someone's land they become goods on that
+@@ line 372 @@
+    when you decide whether to build another.
+  - THE MAP (full game): view.map = {w, h, known, ter, tree, stone, owner, height, occupied, fish, game, ore, oreNames, grounds, at(x,y)}.
++   Since 28 Nov 2026 every map is wide: the grid (w x h) is about 1.4 times the play square, and only a diamond in it
++   (|x-w/2|+|y-h/2| <= w/2, edges trimmed) is land and sea that can ever be seen; outside it every layer stays 0 (known 0).
+    Each layer is a Uint8Array with one value per tile, index y*w+x, as far as your fog of war allows: known 0 = never
+    seen (all other layers 0 there), 1 = seen before (as it was then, height included), 2 = seen now (your own land always). ter = the
+-   kind of ground, an index into grounds (today 0 grass, 1 water, 2 mountain, 3 sand; unseen tiles read 0); tree 2 grown, 1 young; stone = rocks left; owner = side (0 nobody; always 0 on water: water is never owned, v241); occupied 1 = something
++   kind of ground, an index into grounds (today 0 grass, 1 water, 2 mountain, 3 sand, 4 dirt (lake beds, switch bedtypes), 5 rocky (rocky shore, switch rockyshore); unseen tiles read 0); tree 2 grown, 1 young; stone = rocks left; owner = side (0 nobody; always 0 on water: water is never owned, v241); occupied 1 = something
+    stands there (seen now only; also a fisher's dock over water); fish = fish left in that water (seen now only); game = animals
+    on that tile (seen now only; always 0 while switches.hunter is off); ore 0 not searched by a geologist,
 ```
 
 ## v252
@@ -393,15 +412,14 @@ Kit v245-0ead3337d9c8 -> v246-74d7534874cf: kit changed (kit (AI_SCRIPT_CHALLENG
 
 v245-0ead3337d9c8: same
 
-```diff
-Kit v244-0ead3337d9c8 -> v245-0ead3337d9c8: same
-```
+Initial version in this history.
 
 ## v244
 
 v244-0ead3337d9c8: kit changed
 
 Initial version in this history.
+
 
 ## v243
 
@@ -466,11 +484,13 @@ Initial version in this history.
 
 
 
+
 ## v242
 
 v242-dacc13112912: same
 
 Initial version in this history.
+
 
 
 
@@ -663,6 +683,7 @@ Kit v240-df98a7fbbb8c -> v241-dacc13112912: kit changed (kit (AI_SCRIPT_CHALLENG
 
 
 
+
 ## v240
 
 v240-df98a7fbbb8c: same
@@ -736,11 +757,13 @@ Initial version in this history.
 
 
 
+
 ## v239
 
 v239-df98a7fbbb8c: kit changed
 
 Initial version in this history.
+
 
 
 
@@ -923,11 +946,13 @@ Initial version in this history.
 
 
 
+
 ## v237
 
 v237-cfe0e812b6af: same
 
 Initial version in this history.
+
 
 
 

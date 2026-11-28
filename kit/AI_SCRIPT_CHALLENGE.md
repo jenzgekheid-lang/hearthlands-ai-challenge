@@ -44,7 +44,7 @@ THE VIEW (what your side may know; positions in map tiles, x to the east, y to t
                         is given as you last saw it, with remembered: true and seenAt (the game second you saw it): it
                         may be gone, or manned differently, by now ] },
   over: null or {winners},
-  switches: {vault, banner, armor, vet, gear, dock, hunter, carryfair, backslope, behind, bandpass} true|false, the same every turn: which optional mechanics this game has.
+  switches: {vault, banner, armor, vet, gear, dock, hunter, carryfair, behind, bandpass, bedtypes, waterbands, rockyshore, snow} true|false, the same every turn: which optional mechanics this game has.
             Since version 244 (19 Nov 2026) every switch is on everywhere: the live game, the arena, tournaments and
             the lab all play with all of them on, armor and bannermen included (scripts written before then met
             banner and armor off in the arena). Still read view.switches: a test game can switch one off.
@@ -382,9 +382,11 @@ IN A FULL GAME (an NPC container playing a whole town; the arena has no economy)
   hut with nothing left in its range says 'No stone in range ...' (or fish, shore water). Count only the working ones
   when you decide whether to build another.
 - THE MAP (full game): view.map = {w, h, known, ter, tree, stone, owner, height, occupied, fish, game, ore, oreNames, grounds, at(x,y)}.
+  Since 28 Nov 2026 every map is wide: the grid (w x h) is about 1.4 times the play square, and only a diamond in it
+  (|x-w/2|+|y-h/2| <= w/2, edges trimmed) is land and sea that can ever be seen; outside it every layer stays 0 (known 0).
   Each layer is a Uint8Array with one value per tile, index y*w+x, as far as your fog of war allows: known 0 = never
   seen (all other layers 0 there), 1 = seen before (as it was then, height included), 2 = seen now (your own land always). ter = the
-  kind of ground, an index into grounds (today 0 grass, 1 water, 2 mountain, 3 sand; unseen tiles read 0); tree 2 grown, 1 young; stone = rocks left; owner = side (0 nobody; always 0 on water: water is never owned, v241); occupied 1 = something
+  kind of ground, an index into grounds (today 0 grass, 1 water, 2 mountain, 3 sand, 4 dirt (lake beds, switch bedtypes), 5 rocky (rocky shore, switch rockyshore); unseen tiles read 0); tree 2 grown, 1 young; stone = rocks left; owner = side (0 nobody; always 0 on water: water is never owned, v241); occupied 1 = something
   stands there (seen now only; also a fisher's dock over water); fish = fish left in that water (seen now only); game = animals
   on that tile (seen now only; always 0 while switches.hunter is off); ore 0 not searched by a geologist,
   1 searched: nothing, 2+ = oreNames[ore-1]. oreNames is a plain list (since 201), the same for every value of ore:
