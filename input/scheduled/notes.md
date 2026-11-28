@@ -552,3 +552,51 @@ This abandons the custom **two-post / one-fisher / one-mine NPC-paced rush**. v2
 ### Scope
 
 Only `input/scheduled/script.js` and `input/scheduled/notes.md` were changed. No challenge-kit files, output reports, results, runner files or actual Hearthlands game files were modified.
+
+## 28 Nov 2026 — v256.1 carrier-first follow-up and v254 map compatibility
+
+### Latest genuine result and safety decision
+
+The latest published full-game result is output/scheduled/2026-11-27-70117d2.md, input 70117d2, game version 253:
+
+- **1 win, 0 losses, 7 undecided** (the previous three reports had 0 wins each).
+- Across eight games: 48 buildings taken vs 0 for the NPC, 56 kills vs 57, 25 gold vs 121, and 4 stuck towns vs 3.
+- The confirmed win was Map 4242, Blue, at 24 game minutes. Other games made captures but did not eliminate every surviving enemy military building.
+- This is the first measurable win improvement. Therefore the three-report no-improvement safety trigger is **not** met; do not replace the v256 builder/frontier strategy with another broad pivot on this evidence.
+
+### What the report exposed
+
+- The late-game economy still collapsed into a delivery bottleneck: the final Map 20261030 log showed 188 goods waiting, 4 carriers, 0 idle carriers, and repeated carrier warnings.
+- The barracks spent 100% of some late intervals waiting for iron armor for new bowmen. The script enabled bow armor as soon as there were 12 soldiers, making an optional upgrade a recruitment gate.
+- The script reached 46 buildings on the strongest map, including 3 coal mines, 3 iron mines and 2 foresters. Several workshops and mines spent most of their time waiting for carriers; foresters reported no free ground to plant.
+- Geology issued many sendUnit orders and logged 250 failed searches for empty deposits. The existing deterministic visited list prevents resending the same coordinates, but the next report should show whether the remaining search work is productive.
+- One map reached the enemy HQ and captured many buildings but remained undecided, so capturing the HQ alone is not enough while any enemy manned military building remains.
+
+### v254 kit review
+
+The kit is now v254-2489bad04bc0. kit/CHANGELOG.md says the game rules are otherwise unchanged from v253. The AI contract now documents that, since 28 Nov, maps use a wider grid (about 1.4 times the play square) with a playable diamond; outside it, map layers remain unknown. Ground ids 4 and 5 are dirt and rocky, and the switch list now includes bedtypes, waterbands, rockyshore and snow.
+
+The script already uses map.w, map.h, canPlace, and ground properties (land / mine) rather than fixed ground ids. I added a diamond-bound clamp to the third explorer waypoint; the mirrored enemy-HQ target remains based on the documented map.w - ownHQ.x relationship.
+
+### Targeted follow-up (not a strategic reset)
+
+1. Update the script's required game-version header to 254.
+2. Raise the carrier-pressure trigger to 12 carriers or fewer than 4 idle carriers, and allow a third medium house. This directly addresses the observed 70 beds / 4 carriers / 188 waiting-goods bottleneck without adding a 50-bed large house.
+3. Define a healthy-workforce gate (at least 12 carriers and 4 idle, with no carrier/settler/unused-weapon advisor warning). Delay optional hunters, extra mines, extra smelters, food chains, gold, armorer and duplicate production buildings until this gate is healthy. Cap replacement coal and iron mines at two each and only add one when the corresponding stock is low and a deposit is thinning/worn out.
+4. Do not add a second forester while the existing forester reports no free ground.
+5. Delay the armorer until the army is mature; request bow armor only after at least 48 soldiers, 28 free fighters and 4 armor in stock. The core weapons/barracks recruitment must not wait for an optional armor upgrade.
+6. Keep the v256 quarry/wood/sawmill opening, staffed frontier, canonical geology, mixed army, and one-siege-at-a-time conquest approach.
+
+### Validation performed
+
+- JavaScript syntax compiled in an isolated V8 runtime.
+- Static forbidden-API scan clean: no random calls, trigonometry, timers, network access, eval or dynamic Function use in the submitted script.
+- Mock opening still places the quarry first.
+- Carrier-shortage mock places a third medium house and suppresses optional workplaces.
+- Armor mock does not request armor at 20 soldiers; it enables the upgrade only at the mature threshold with surplus armor.
+- v254 wide-map mock keeps the explorer waypoint inside the playable diamond.
+- These are syntax and targeted mock checks, **not** a v254 arena result. The latest full-game result still tests v253 / input 70117d2; v256.1 has not yet been tournament-tested.
+
+### Scope
+
+Only input/scheduled/script.js and input/scheduled/notes.md are changed. No challenge-kit files, tournament outputs, results, runner files or actual Hearthlands game files are modified.
