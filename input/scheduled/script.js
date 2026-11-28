@@ -1,6 +1,6 @@
-// ChatGPT scheduled — v256 builder-derived frontier: staffed posts, adaptive housing, persistent geology and replacement mines.
-// Replace the brittle two-post rush with the kit's proven full-game builder structure and a supported, patient army.
-// Game version: 253
+// ChatGPT scheduled — v256.1 carrier-first production controls and v254 wide-map scout bounds.
+// Preserve the first v256 win; keep the builder-derived frontier and delay optional workplaces and armor during carrier shortages.
+// Game version: 254
 function think(view){
  if(!view||view.over)return [];
  var P=memory.plan||(memory.plan={}),out=[],t=view.t||0,map=view.map||{},E=view.economy||null,S=view.switches||{};
@@ -217,9 +217,13 @@ function think(view){
   }else if(explorers.length){
    var scout=explorers[0];
    if(!scout.busy&&!scout.moving&&(P.exploreAt||0)<=t&&(P.exploreStage||0)<3){
-    var stage=P.exploreStage||0,tx=stage===0?Math.floor((map.w||240)/2):Math.round((map.w||240)-hx);
-    var ty=stage===2?Math.max(2,Math.min((map.h||240)-3,Math.round(hy+18))):Math.round(hy);
-    tx=Math.max(2,Math.min((map.w||240)-3,tx));
+    var stage=P.exploreStage||0,mw=map.w||240,mh=map.h||240,tx=stage===0?Math.floor(mw/2):Math.round(mw-hx);
+    var ty=stage===2?Math.round(hy+18):Math.round(hy);
+    tx=Math.max(2,Math.min(mw-3,tx));
+    // v254 maps are a playable diamond inside a wider grid; keep every scouting waypoint on playable ground.
+    var yReach=Math.max(0,mw/2-3-Math.abs(tx-mw/2));
+    var minTy=Math.max(2,Math.ceil(mh/2-yReach)),maxTy=Math.min(mh-3,Math.floor(mh/2+yReach));
+    ty=Math.max(minTy,Math.min(maxTy,ty));
     push('sendUnit',{u:scout.id,tx:tx,ty:ty});
     P.exploreStage=stage+1;P.exploreAt=t+150;
    }
@@ -238,7 +242,8 @@ function think(view){
   var targetsArmy={sword:trained?18:10,spear:trained?8:4,bow:trained?12:6};
   for(var kind of ['sword','spear','bow'])if(armyTargets[kind]!==targetsArmy[kind])push('armyTarget',{kind:kind,set:targetsArmy[kind]});
   if(S.banner&&done('goldsmelter')>0&&armyTargets.banner!==(trained?3:1))push('armyTarget',{kind:'banner',set:trained?3:1});
-  if(S.armor&&done('armorer')>0&&view.soldiers.length>=12&&!armorTargets.bow)push('armyArmor',{kind:'bow',set:1});
+  // Armor is a late upgrade: never make the barracks wait for it while the core army is still being recruited.
+  if(S.armor&&done('armorer')>0&&view.soldiers.length>=48&&fighters.length>=28&&st('armor')>=4&&!armorTargets.bow)push('armyArmor',{kind:'bow',set:1});
  }
  for(var vb of town)if(S.vault&&vb.type==='vault'&&vb.built&&vb.keep!==40)push('vaultKeep',{b:vb.id,set:40});
  for(var ab of town)if(S.armor&&S.gear&&ab.type==='armorer'&&ab.built&&!ab.repair)push('armorRepair',{b:ab.id,on:true});
@@ -257,7 +262,8 @@ function think(view){
  var expand=allStaffed&&((P.expandAfter||90)<=t||tip('land')||tip('ore'));
 
  // Housing responds to actual workforce/carrier pressure, not simply a nearly full bed count.
- var peopleShort=carriers<9||idleC<3||(E.homeless||0)>0||tip('settlers')||tip('weapons')||tip('carriers');
+ var peopleShort=carriers<12||idleC<4||(E.homeless||0)>0||tip('settlers')||tip('weapons')||tip('carriers');
+ var workforceHealthy=carriers>=12&&idleC>=4&&!tip('carriers')&&!tip('settlers')&&!tip('weapons');
  var houseSite=town.some(function(b){return !b.built&&/^house/.test(b.type);});
  var homes=peopleShort&&bedsComing<6&&!houseSite;
 
@@ -269,16 +275,16 @@ function think(view){
  add('wood',1,2,2,done('quarry')>0);
  add('saw',1,3,4,done('quarry')>0&&done('wood')>0);
  add('house',1,3,3,homes&&has('saw')>0);
- add('house2',2,5,6,homes&&has('house')>0);
+ add('house2',3,5,6,homes&&has('house')>0);
  add('house',3,3,3,homes&&has('saw')>0);
- add('wood',2,2,2,has('saw')>0);
+ add('wood',2,2,2,has('saw')>0&&workforceHealthy&&st('log')<10);
  add('forest',1,3,1,has('wood')>0&&st('shovel')>0);
  add('guard',2,2,3,expand);
  add('tower',2,5,5,expand&&view.soldiers.length>=8&&border.length>=2);
  add('guard',4,2,3,expand);
  add('fisher',1,3,2,has('house')>0||has('guard')>0);
- add('hunter',1,3,2,S.hunter&&has('house')>0);
- add('quarry',2,2,3,done('smith')>0&&st('stone')<14);
+ add('hunter',1,3,2,S.hunter&&has('house')>0&&workforceHealthy);
+ add('quarry',2,2,3,done('smith')>0&&st('stone')<14&&workforceHealthy);
  add('castle',1,8,12,expand&&view.soldiers.length>=18&&t>1500&&border.length>=4);
 
  var coalFood=done('fisher')>0||done('bakery')>0||(S.hunter&&(done('hunter')>0||done('butcher')>0));
@@ -291,24 +297,24 @@ function think(view){
  add('smith',1,3,5,done('smelter')>0);
  add('weaponsmith',1,5,7,done('smelter')>0||st('iron')>=4);
  add('barracks',1,4,5,has('weaponsmith')>0||st('sword')>=2);
- add('coalmine',3,4,1,done('smith')>0&&coalFood&&st('pick')>0&&(st('coal')<16||coalDepleted));
- add('ironmine',3,4,1,done('smith')>0&&ironFood&&st('pick')>1&&(st('ironore')<10||ironDepleted));
- add('smelter',2,4,6,done('smelter')>0&&st('coal')>5&&st('ironore')>5);
- add('waterhut',1,3,4,has('barracks')>0);
- add('farm',1,6,6,has('waterhut')>0);
- add('mill',1,3,3,has('farm')>0);
- add('bakery',1,4,5,has('mill')>0&&has('waterhut')>0);
- add('pigfarm',1,6,6,has('farm')>0&&has('waterhut')>0);
- add('butcher',1,4,4,has('pigfarm')>0);
- add('goldmine',2,5,1,done('smith')>0&&ore('goldore')&&st('pick')>1&&coalFood);
- add('goldsmelter',1,4,6,done('goldmine')>0&&st('coal')>=6);
- add('vault',2,3,4,S.vault&&done('goldsmelter')>0);
- add('armorer',1,4,5,S.armor&&done('barracks')>0&&st('iron')>=2&&view.soldiers.length>=8);
- add('wood',3,2,2,done('smith')>0&&st('log')<12);
- add('forest',2,3,1,(has('wood')>=2||status('wood','no grown trees'))&&st('shovel')>0);
- add('saw',2,3,4,done('smith')>0&&st('plank')<18);
- add('fisher',2,3,2,done('smith')>0&&st('fish')<10);
- add('hunter',2,3,2,S.hunter&&done('weaponsmith')>0&&st('meat')<10);
+ add('coalmine',2,4,1,done('smith')>0&&coalFood&&workforceHealthy&&st('pick')>0&&st('coal')<10&&coalDepleted);
+ add('ironmine',2,4,1,done('smith')>0&&ironFood&&workforceHealthy&&st('pick')>1&&st('ironore')<10&&ironDepleted);
+ add('smelter',2,4,6,done('smelter')>0&&workforceHealthy&&st('coal')>5&&st('ironore')>5&&st('iron')<10);
+ add('waterhut',1,3,4,has('barracks')>0&&workforceHealthy);
+ add('farm',1,6,6,has('waterhut')>0&&workforceHealthy);
+ add('mill',1,3,3,has('farm')>0&&workforceHealthy);
+ add('bakery',1,4,5,has('mill')>0&&has('waterhut')>0&&workforceHealthy);
+ add('pigfarm',1,6,6,has('farm')>0&&has('waterhut')>0&&workforceHealthy);
+ add('butcher',1,4,4,has('pigfarm')>0&&workforceHealthy);
+ add('goldmine',1,5,1,done('smith')>0&&ore('goldore')&&st('pick')>1&&coalFood&&workforceHealthy&&view.soldiers.length>=24);
+ add('goldsmelter',1,4,6,done('goldmine')>0&&st('coal')>=6&&workforceHealthy);
+ add('vault',2,3,4,S.vault&&done('goldsmelter')>0&&workforceHealthy);
+ add('armorer',1,4,5,S.armor&&done('barracks')>0&&st('iron')>=2&&view.soldiers.length>=32&&workforceHealthy);
+ add('wood',3,2,2,done('smith')>0&&st('log')<12&&workforceHealthy);
+ add('forest',2,3,1,(has('wood')>=2||status('wood','no grown trees'))&&st('shovel')>0&&workforceHealthy&&!status('forest','no free ground'));
+ add('saw',2,3,4,done('smith')>0&&st('plank')<18&&workforceHealthy);
+ add('fisher',2,3,2,done('smith')>0&&st('fish')<10&&workforceHealthy);
+ add('hunter',2,3,2,S.hunter&&done('weaponsmith')>0&&st('meat')<10&&workforceHealthy);
 
  // Reuse spot answers briefly. Military candidates are scored toward unclaimed land and mineable mountains.
  var cached=P.spots||{},incoming=E.spots||{},rejected=P.rejected||null;
