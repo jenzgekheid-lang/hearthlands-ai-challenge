@@ -600,3 +600,43 @@ The script already uses map.w, map.h, canPlace, and ground properties (land / mi
 ### Scope
 
 Only input/scheduled/script.js and input/scheduled/notes.md are changed. No challenge-kit files, tournament outputs, results, runner files or actual Hearthlands game files are modified.
+
+
+## 29 Nov 2026 — v257 compact supply-first economy and melee-concentrated conquest
+
+### Safety trigger and report identity
+
+The latest three report commits (29 Nov: \`ce43f7a\`, \`bb101ee\`, \`a7e3d38\`) all contain the exact same \`output/scheduled/latest.md\` report blob for scheduled input \`5fc2de7\`, game version 254. Each publication repeats **3 wins, 0 losses, 5 undecided**; they are not three independent map sets. The first v254 evaluation improved from the previous 1-win result, but there has been no further win improvement across these three repeated report publications. Under the explicit three-report safety rule, I made a full strategy reset rather than another small patch.
+
+### What the v254 report actually showed
+
+- Overall: 3/8 wins, 0 losses, 5 undecided; 64 buildings taken, 180 kills against 205 NPC kills, 65 gold against 209, and 3 stuck towns against 2.
+- The wins were Map 777 Gold (44 min), Map 4242 Gold (32 min), and Map 20261030 Blue (32 min). Those winning towns ended with 28 soldiers outside and 16–22 carriers.
+- The five undecided games ended with only 9–16 soldiers outside and 2–4 carriers. Several had 22–23 workers and a large set of optional workplaces, while transport and recruitment had stopped.
+- The geology fallback scanned owned mountain tiles without checking the map's searched-empty ore state. It produced hundreds of fruitless searches: Map 31 Gold had 451 sendUnit orders and 324 failures saying "nothing left to search"; Map 4242 Blue had 441 orders and 340 such failures; Map 777 Blue had 291 orders and 171 failures; Map 20261030 Gold had 283 orders and 177 failures.
+- Food was too late in the build order. On Map 31 Gold the coal mine was placed around minute 6 and the smelter around minute 10, but the fisher did not appear until minute 22. The mines spent long periods without food, and the industry never recovered.
+- The script opened a broad frontier (up to four guards, two towers and a castle) and built the water/farm/bread/meat chain after the barracks. These permanent workplaces and garrisons competed with carriers and the field army.
+- The previous garrison code set optional fighter slots to 1/2/3 on top of the documented permanent guard of 1/2/3 swordsmen. The new script leaves only those permanent guards, with no optional fighters or archers.
+- The previous siege group included bowmen. The kit says a defender at a building door cannot be shot from afar; bowmen must duel there. The new siege group uses swordsmen and spearmen only.
+
+### Strategic switch
+
+This abandons the broad **builder-derived frontier**. v257 is a **compact supply-first military economy**:
+
+1. **Food before mining:** quarry → woodcutter → sawmill → first small house, then one fisher if a valid dock exists. If no fisher site is available after repeated spot checks, switch to water hut → farm → mill → bakery, plus a hunter if game exists or pig farm → butcher as the meat fallback. Coal and iron mines are not placed until their food path is established.
+2. **Hard footprint limits:** one woodcutter, one initial quarry, one sawmill, one forester only when the woodcutter reports no grown trees, one food path, one initial coal and iron mine, one smelter, one toolsmith, one weaponsmith and one barracks. A second mine/quarry is allowed only as a workforce-gated replacement for a worn-out/no-resource site. No gold, armor or late optional production chain.
+3. **Compact territory:** at most two small guards and one big tower after the field army reaches 24. No castle. Every post keeps only its permanent swordsmen; optional fighter and archer settings are set to zero.
+4. **Controlled geology:** recruit at most one geologist. Use only the kit's canonical \`E.unsearched\` list, keep a visited-coordinate ledger and a 30-second per-unit cooldown. Remove the fallback scan over all owned mountain tiles, which was revisiting searched-empty locations.
+5. **Concentrated army:** set an initial outside target of 12 swordsmen, 6 spearmen and 4 bowmen; ramp to 18/10/8 only after the first army forms and the smelter is operating. Keep three melee fighters back from each assault.
+6. **Melee-focused sieges:** only swordsmen and spearmen attack building doors. Prefer empty military buildings, then defended posts, castles and HQ. Track one siege, abort after 40% losses or four minutes without progress, blacklist a failed target temporarily, release survivors and march them back to regroup. No speculative economic raids while military objectives remain.
+
+### Validation performed
+
+- Script parsed in an isolated V8 runtime.
+- Forbidden API scan clean: no random, trigonometry, timers, network, eval or dynamic Function use in the submitted script.
+- Targeted mock checks passed: quarry-first opening; zero optional garrison demand; geologist cooldown/visited-coordinate handling; melee-only siege group; capture release and regroup; bread fallback before mines; mines wait for a working food path.
+- These are syntax and targeted mock checks, **not an arena result**. v257 has not yet been tournament-tested.
+
+### Scope
+
+Only \`input/scheduled/script.js\` and \`input/scheduled/notes.md\` were changed. No challenge-kit files, output reports, results, runner files or actual Hearthlands game files were modified.
