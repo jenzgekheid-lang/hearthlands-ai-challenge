@@ -1,15 +1,15 @@
 {
   "scheduled": {
-    "date": "2026-11-27",
-    "commit": "70117d2",
-    "version": 253,
-    "lastPlayedVersion": 253,
+    "date": "2026-11-29",
+    "commit": "5fc2de7",
+    "version": 254,
+    "lastPlayedVersion": 254,
     "status": "played",
     "brokenOn": null,
     "errors": 0,
     "refused": false,
-    "won": 1,
+    "won": 3,
     "lost": 0,
-    "undecided": 7
+    "undecided": 5
   }
 }
