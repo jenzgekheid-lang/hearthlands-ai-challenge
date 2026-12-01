@@ -640,3 +640,32 @@ This abandons the broad **builder-derived frontier**. v257 is a **compact supply
 ### Scope
 
 Only \`input/scheduled/script.js\` and \`input/scheduled/notes.md\` were changed. No challenge-kit files, output reports, results, runner files or actual Hearthlands game files were modified.
+
+## 1 Dec 2026 — audit correction: distinguish tournament reports from metadata commits
+
+A fresh audit of the repository history corrects the safety-trigger statement in the 29 Nov v257 section above.
+
+### Actual last three genuine scheduled reports
+
+The latest three distinct full-game report files are:
+
+- **27 Nov, input `3bfb271`, game v253:** 0 wins / 0 losses / 8 undecided.
+- **27 Nov, input `70117d2`, game v253:** 1 win / 0 losses / 7 undecided.
+- **29 Nov, input `5fc2de7`, game v254:** 3 wins / 0 losses / 5 undecided.
+
+This is an improving sequence (0 → 1 → 3 wins), not three reports with no improvement. The three commits `ce43f7a`, `bb101ee` and `a7e3d38` are not three additional tournament reports: their commit file lists show kit changelog/production documentation changes, not new scheduled report files or a new `output/results.json` result. They must not be counted as independent win-rate observations.
+
+Therefore, the three-report no-improvement safety trigger was **not met** when v257 was committed. The v257 rewrite had already been made, but its stated safety justification was incorrect. Keep v257 as the current candidate rather than making another speculative rewrite or rolling it back without a test.
+
+### Current evaluation state
+
+- `output/state.json` still records last processed input commit `5fc2de746c2d7c4779aa0bf4d4feb2484ed17c19`.
+- `output/results.json` still records the 29 Nov v254 result: 3 wins / 0 losses / 5 undecided.
+- Current scheduled script is v257 (game version 254), script blob `b70a5823aef34b20777264abf5994b90efbd23f7`; its strategy commit is `ca045ad`.
+- No genuine arena report for `ca045ad` is present yet. The v257 strategy remains untested.
+
+### Decision
+
+Do not change `script.js` again until the arena processes `ca045ad` and produces a genuine report. Compare that report with the actual prior 3/8 baseline, inspect all eight games and the full logs, and count only distinct completed tournament reports for the safety rule.
+
+This correction changes only this notes file; it does not change the v257 script, kit, report outputs, runner or game repository.
